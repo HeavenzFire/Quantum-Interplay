@@ -2,11 +2,12 @@
 
 const { spawn } = require('node:child_process');
 
-function invokeWorkerProcess({ workerPath, input, timeoutMs = 90000, maxOutputBytes = 1024 * 1024 }) {
+function invokeWorkerProcess({ workerPath, input, maxOutputBytes = 1024 * 1024 }) {
   if (typeof workerPath !== 'string' || !workerPath.trim()) throw new TypeError('workerPath is required');
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new TypeError('input must be an object');
-  if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 120000) throw new RangeError('timeoutMs must be 1..120000');
-  if (!Number.isInteger(maxOutputBytes) || maxOutputBytes < 128 || maxOutputBytes > 8 * 1024 * 1024) throw new RangeError('maxOutputBytes must be 128..8388608');
+  if (!Number.isInteger(maxOutputBytes) || maxOutputBytes < 128 || maxOutputBytes > 8 * 1024 * 1024) {
+    throw new RangeError('maxOutputBytes must be 128..8388608');
+  }
 
   return new Promise((resolve, reject) => {
     const started = Date.now();
@@ -20,19 +21,12 @@ function invokeWorkerProcess({ workerPath, input, timeoutMs = 90000, maxOutputBy
     let stderr = '';
     let bytes = 0;
     let settled = false;
-    let timedOut = false;
     let oversized = false;
     const finishError = (error) => {
       if (settled) return;
       settled = true;
-      clearTimeout(timer);
       reject(error);
     };
-    const timer = setTimeout(() => {
-      timedOut = true;
-      child.kill();
-      finishError(new Error('Worker timed out after ' + timeoutMs + ' ms'));
-    }, timeoutMs);
 
     child.stdout.setEncoding('utf8');
     child.stderr.setEncoding('utf8');
@@ -52,8 +46,6 @@ function invokeWorkerProcess({ workerPath, input, timeoutMs = 90000, maxOutputBy
     child.on('error', (error) => finishError(new Error('Worker spawn failed: ' + error.message)));
     child.on('close', (code) => {
       if (settled) return;
-      clearTimeout(timer);
-      if (timedOut) return finishError(new Error('Worker timed out'));
       if (oversized) return finishError(new Error('Worker output exceeded limit'));
       if (code !== 0) return finishError(new Error('Worker exited with code ' + code + ': ' + stderr.trim().slice(0, 1000)));
       let parsed;

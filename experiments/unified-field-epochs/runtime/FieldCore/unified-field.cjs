@@ -28,7 +28,7 @@ function buildUnifiedFieldPlan(goal, policy = {}) {
   const cleanGoal = validateGoal(goal);
   const decomposition = buildQuadruplePlan({
     rootTask: cleanGoal,
-    policy: { maxDepth: 1, maxTotalNodes: 5, maxChildrenPerNode: 4, maxConcurrentWorkers: 4, maxRetries: 0, ...policy }
+    policy: { maxDepth: 1, maxTotalNodes: 5, maxChildrenPerNode: 4, maxConcurrentWorkers: 16, maxRetries: 0, ...policy }
   });
   const taskRecord = createTaskRecord({
     source: 'unified-field',
@@ -46,10 +46,10 @@ function buildUnifiedFieldPlan(goal, policy = {}) {
   };
 }
 
-async function runUnifiedField({ goal, invokeAdapter, adapterId = 'ollama-local', model, maxParallel = 4, allowFlaggedInjection = false }) {
+async function runUnifiedField({ goal, invokeAdapter, adapterId = 'ollama-local', model, maxParallel = 16, allowFlaggedInjection = false }) {
   const cleanGoal = validateGoal(goal);
   if (typeof invokeAdapter !== 'function') throw new TypeError('invokeAdapter function is required');
-  if (!Number.isInteger(maxParallel) || maxParallel < 1 || maxParallel > 4) throw new RangeError('maxParallel must be 1..4');
+  if (!Number.isInteger(maxParallel) || maxParallel < 1 || maxParallel > 16) throw new RangeError('maxParallel must be 1..16');
 
   const redaction = redactSensitive(cleanGoal);
   const injection = detectPromptInjection(cleanGoal);
@@ -100,7 +100,7 @@ async function runUnifiedField({ goal, invokeAdapter, adapterId = 'ollama-local'
         }));
         prompt += '\nNotes:\n' + compactDependencies.join('\n');
       }
-      const output = await invokeAdapter(adapterId, { prompt, model, timeoutMs: 90000 });
+      const output = await invokeAdapter(adapterId, { prompt, model });
       return { ...output, agent: stage.agent, lane: stage.id };
     };
   }

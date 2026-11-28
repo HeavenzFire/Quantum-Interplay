@@ -130,6 +130,6 @@ test('rejects refusal in synthesis even when all four lanes return usable output
 test('rejects invalid concurrency and oversized goals', async () => {
   assert.throws(() => buildUnifiedFieldPlan('x'.repeat(12001)), /12000/);
   await assert.rejects(() => runUnifiedField({
-    goal: 'test', maxParallel: 5, invokeAdapter: async () => ({ response: 'no', finishReason: 'stop' })
+    goal: 'test', maxParallel: 17, invokeAdapter: async () => ({ response: 'no', finishReason: 'stop' })
   }), /maxParallel/);
 });

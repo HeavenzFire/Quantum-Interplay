@@ -6,7 +6,7 @@ const DEFAULT_POLICY = Object.freeze({
   maxDepth: 3,
   maxTotalNodes: 85,
   maxChildrenPerNode: 4,
-  maxConcurrentWorkers: 8,
+  maxConcurrentWorkers: 16,
   maxRetries: 1
 });
 

@@ -12,7 +12,7 @@ async function main() {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new TypeError('Worker input must be an object');
   if (typeof input.prompt !== 'string' || !input.prompt.trim() || input.prompt.length > 12000) throw new TypeError('prompt must be 1..12000 characters');
   if (typeof input.model !== 'string' || !input.model.trim() || input.model.length > 128) throw new TypeError('model is required');
-  if (!Number.isInteger(input.maxTokens) || input.maxTokens < 16 || input.maxTokens > 128) throw new RangeError('maxTokens must be 16..128');
+  if (!Number.isInteger(input.maxTokens) || input.maxTokens < 16 || input.maxTokens > 2048) throw new RangeError('maxTokens must be 16..2048');
   const endpoint = new URL(input.endpoint);
   if (!['127.0.0.1', 'localhost', '[::1]'].includes(endpoint.hostname)) throw new Error('Inference endpoint must be loopback-only');
   if (!['http:', 'https:'].includes(endpoint.protocol)) throw new Error('Unsupported inference protocol');
@@ -27,7 +27,7 @@ async function main() {
       max_tokens: input.maxTokens,
       temperature: Number.isFinite(input.temperature) ? input.temperature : 0.2
     }),
-    signal: AbortSignal.timeout(Math.min(Number(input.timeoutMs) || 90000, 120000))
+    // Local-first inference: no cloud-style request timeout or AbortSignal.
   });
   const data = await response.json().catch(() => ({}));
   const choice = data.choices && data.choices[0];

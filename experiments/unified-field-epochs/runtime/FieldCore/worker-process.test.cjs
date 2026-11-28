@@ -9,7 +9,7 @@ const fixture = path.join(__dirname, 'worker-process-fixture.cjs');
 
 test('launches distinct worker processes and records PID and exit code', async () => {
   const results = await Promise.all([1, 2, 3, 4].map((value) =>
-    invokeWorkerProcess({ workerPath: fixture, input: { value }, timeoutMs: 2000 })
+    invokeWorkerProcess({ workerPath: fixture, input: { value } })
   ));
   assert.deepEqual(results.map(x => x.value).sort(), [1, 2, 3, 4]);
   assert.ok(results.every(x => Number.isInteger(x.workerPid) && x.workerExitCode === 0));
@@ -19,28 +19,27 @@ test('launches distinct worker processes and records PID and exit code', async (
 
 test('rejects malformed worker JSON', async () => {
   await assert.rejects(
-    invokeWorkerProcess({ workerPath: fixture, input: { mode: 'malformed' }, timeoutMs: 2000 }),
+    invokeWorkerProcess({ workerPath: fixture, input: { mode: 'malformed' } }),
     /malformed JSON/
   );
 });
 
-test('terminates a worker that exceeds its deadline', async () => {
-  await assert.rejects(
-    invokeWorkerProcess({ workerPath: fixture, input: { mode: 'delay' }, timeoutMs: 50 }),
-    /timed out/
-  );
+test('local worker completion is not cut off by a cloud-style deadline', async () => {
+  const started = Date.now();
+  const result = await invokeWorkerProcess({ workerPath: fixture, input: { mode: 'delay' } });
+  assert.equal(result.done, true);
+  assert.ok(Date.now() - started >= 4500);
 });
 
 test('terminates workers that exceed the output budget', async () => {
   await assert.rejects(
-    invokeWorkerProcess({ workerPath: fixture, input: { mode: 'large' }, timeoutMs: 2000, maxOutputBytes: 256 }),
+    invokeWorkerProcess({ workerPath: fixture, input: { mode: 'large' }, maxOutputBytes: 256 }),
     /output exceeded/
   );
 });
 
-test('validates worker inputs and execution bounds', () => {
+test('validates worker inputs and memory bounds', () => {
   assert.throws(() => invokeWorkerProcess({ workerPath: '', input: {} }), /workerPath/);
   assert.throws(() => invokeWorkerProcess({ workerPath: fixture, input: [] }), /input/);
-  assert.throws(() => invokeWorkerProcess({ workerPath: fixture, input: {}, timeoutMs: 0 }), /timeoutMs/);
   assert.throws(() => invokeWorkerProcess({ workerPath: fixture, input: {}, maxOutputBytes: 10 }), /maxOutputBytes/);
 });
