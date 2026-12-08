@@ -85,7 +85,7 @@ test('rejects truncated lane output even when the model returned text', async ()
     goal: 'Review a bounded integration plan',
     invokeAdapter: async (_adapter, task) => ({
       response: 'A non-empty but incomplete answer',
-      finishReason: task.prompt.includes('Write one concise action sentence') ? 'stop' : 'length'
+      finishReason: task.prompt.includes('Synthesize the four notes') ? 'stop' : 'length'
     })
   });
   assert.equal(result.pipelineOk, true);
@@ -100,7 +100,7 @@ test('rejects truncated synthesis output', async () => {
     goal: 'Review a bounded integration plan',
     invokeAdapter: async (_adapter, task) => ({
       response: 'A non-empty answer',
-      finishReason: task.prompt.includes('Write one concise action sentence') ? 'length' : 'stop'
+      finishReason: task.prompt.includes('Synthesize the four notes') ? 'length' : 'stop'
     })
   });
   assert.equal(result.pipelineOk, true);
@@ -114,7 +114,7 @@ test('rejects refusal in synthesis even when all four lanes return usable output
   const result = await runUnifiedField({
     goal: 'Review a bounded integration plan',
     invokeAdapter: async (_adapter, task) => ({
-      response: task.prompt.includes('Write one concise action sentence')
+      response: task.prompt.includes('Synthesize the four notes')
         ? "I can't assist with integrating four lane notes."
         : 'Concrete assessment and a falsifiable test.',
       finishReason: 'stop'

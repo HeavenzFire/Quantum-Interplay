@@ -8,10 +8,10 @@ const { LANE_BINDINGS } = require('./seraphim-777.cjs');
 const { createTaskRecord } = require('./shared-task-contract.cjs');
 
 const LANES = Object.freeze([
-  { id: 'architecture', title: 'Architecture', instruction: 'Name the main boundary, dependency, and interface.' },
-  { id: 'implementation', title: 'Implementation', instruction: 'Name one minimal change and one acceptance test.' },
-  { id: 'security', title: 'Security', instruction: 'Name one trust boundary and one denial test.' },
-  { id: 'verification', title: 'Verification', instruction: 'Name one falsifiable test and its pass condition.' }
+  { id: 'architecture', title: 'Architecture', instruction: 'Identify one concrete component boundary relevant to the goal. Name its input, output, and one dependency. If evidence does not identify a component, say so explicitly; do not invent a filename or restate the goal.' },
+  { id: 'implementation', title: 'Implementation', instruction: 'Propose one smallest reversible code change and one specific acceptance check. Do not claim the change was made. If repository evidence is insufficient, state what must be inspected.' },
+  { id: 'security', title: 'Security', instruction: 'Identify one concrete trust boundary, the asset it protects, and one negative test that must be denied. Separate observed controls from assumptions.' },
+  { id: 'verification', title: 'Verification', instruction: 'Specify one falsifiable test with an exact observable pass condition and failure condition. Prefer a command, endpoint, status, or hash that can actually be checked.' }
 ]);
 
 function validateGoal(goal) {
@@ -85,7 +85,7 @@ async function runUnifiedField({ goal, invokeAdapter, adapterId = 'ollama-local'
     agent: LANE_BINDINGS.synthesis,
     after: LANES.map((lane) => lane.id),
     includeDependencies: true,
-    prompt: 'Write one concise action sentence based on the four notes below. Maximum 30 words; include the next test and mark any unverified claim.'
+    prompt: 'Synthesize the four notes into one concrete next engineering action. State the component or boundary, the smallest reversible change, and one exact verification check. Explicitly label unknowns; do not invent repository facts, claim changes were executed, or repeat the goal. Maximum 55 words.'
   });
 
   const handlers = {};
