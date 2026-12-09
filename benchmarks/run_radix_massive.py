@@ -130,3 +130,5 @@ def main():
     print("WROTE "+str(output),flush=True)
 
 if __name__=="__main__": main()
+
+# GitHub Actions trigger refresh: workflow is registered on the default branch.
