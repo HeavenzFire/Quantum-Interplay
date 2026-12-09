@@ -13,6 +13,10 @@ class FrequencyRadixSweepTests(unittest.TestCase):
         self.assertIn(369, FREQUENCIES)
         self.assertTrue(set(FIBONACCI_FREQUENCIES).issubset(FREQUENCIES))
         self.assertEqual(FIBONACCI_FREQUENCIES[-1], 377)
+        for previous, current, following in zip(
+                FIBONACCI_FREQUENCIES, FIBONACCI_FREQUENCIES[1:],
+                FIBONACCI_FREQUENCIES[2:]):
+            self.assertEqual(previous + current, following)
         self.assertEqual(tuple(sorted(FREQUENCIES)), FREQUENCIES)
 
     def test_hyper_radix_is_valid_and_bounded(self):
