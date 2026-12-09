@@ -37,6 +37,29 @@ class AdaptiveSPSATests(unittest.TestCase):
         self.assertTrue(all(abs(v) < float("inf") for v in values))
         self.assertEqual(len(result["history"]), 3)
 
+    def test_hybrid_split_updates_head_without_extra_circuits(self):
+        model = ReuploadingQuantumHybrid(2, depth=2, shots=64, seed=21)
+        initial_weights = list(model.weights)
+        initial_bias = model.bias
+        result = fit_spsa(
+            model, self.x, self.y, epochs=5, min_shots=16, max_shots=64,
+            seed=7, head_learning_rate=0.2, head_momentum=0.5,
+        )
+        self.assertEqual(result["total_circuits_run"], 2 * len(self.x) * 5)
+        self.assertEqual(result["classical_head_extra_circuits"], 0)
+        self.assertEqual(
+            result["classical_head_update"],
+            "analytical_from_averaged_measured_features",
+        )
+        self.assertNotEqual(model.weights, initial_weights)
+        self.assertNotEqual(model.bias, initial_bias)
+        self.assertTrue(all(abs(v) < float("inf") for v in model._params() + model.weights + [model.bias]))
+
+    def test_head_momentum_validation(self):
+        model = ReuploadingQuantumHybrid(2, seed=22)
+        with self.assertRaises(ValueError):
+            fit_spsa(model, self.x, self.y, epochs=2, head_momentum=1.0)
+
 
 if __name__ == "__main__":
     unittest.main()
