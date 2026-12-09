@@ -14,7 +14,9 @@ on:
   pull_request:
     paths:
       - "experiments/quantum_advantage_batch9.py"
+      - "experiments/frequency_radix_sweep.py"
       - "tests/test_quantum_advantage_batch9.py"
+      - "tests/test_frequency_radix_sweep.py"
       - "research/quantum-advantage/**"
       - ".github/workflows/quantum-advantage-batch9.yml"
   workflow_dispatch:
@@ -40,8 +42,8 @@ jobs:
         run: python -m unittest tests.test_frequency_radix_sweep -v
       - name: Run frequency and hyper-radix sweep
         run: |
-          python -m experiments.frequency_radix_sweep \\
-            --seeds 5 --grid 3 --times 257 \\
+          python -m experiments.frequency_radix_sweep \
+            --seeds 5 --grid 3 --times 257 \
             --output frequency-radix-report.json
       - name: Run deterministic smoke benchmark
         run: |
