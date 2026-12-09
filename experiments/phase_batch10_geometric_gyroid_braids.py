@@ -169,17 +169,22 @@ def main():
         for rep in range(REPLICATES):
             seed = MASTER_SEED + int(disorder * 10000) + rep * 1013
             rng = np.random.default_rng(seed)
-            for edge_set, _ in arms.values():
-                # Each arm uses paired disorder/phase draws indexed by its own
-                # edge count; prefix draws preserve pairing on shared edges.
-                pass
+            # Shared-edge prefix draws preserve paired disorder and phase noise.
             max_edges = len(extended)
             perturb = rng.uniform(-1.0, 1.0, max_edges)
             phase_noise = rng.normal(0.0, 0.04, max_edges)
+            gyroid_links = []
+            for _, _, direction, field in extended:
+                axis = np.cross(np.asarray(direction, dtype=float),
+                                np.array([0.0, 0.0, 1.0]))
+                if np.linalg.norm(axis) < 1e-9:
+                    axis = np.cross(np.asarray(direction, dtype=float),
+                                    np.array([0.0, 1.0, 0.0]))
+                gyroid_links.append((axis, BETA * math.tanh(field)))
+            shuffled_links = list(gyroid_links)
+            rng.shuffle(shuffled_links)
             random_links = [(rng.normal(size=3), rng.uniform(-BETA, BETA))
                             for _ in range(max_edges)]
-            shuffled_links = list(random_links)
-            rng.shuffle(shuffled_links)
             for arm, (edge_set, model) in arms.items():
                 p = perturb[:len(edge_set)]
                 pn = phase_noise[:len(edge_set)]
