@@ -23,7 +23,7 @@ permissions:
 jobs:
   classical-benchmark:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -39,8 +39,15 @@ jobs:
           python -m experiments.quantum_advantage_batch9 \
             --seeds 2 --grid 2 --times 9 --bootstrap 100 \
             --output batch9-smoke-report.json
-      - name: Upload benchmark report
+      - name: Run full 12-seed benchmark
+        run: |
+          python -m experiments.quantum_advantage_batch9 \
+            --seeds 12 --grid 4 --times 81 --bootstrap 2000 \
+            --output batch9-full-report.json
+      - name: Upload benchmark reports
         uses: actions/upload-artifact@v4
         with:
-          name: quantum-advantage-batch9-smoke-report
-          path: batch9-smoke-report.json
+          name: quantum-advantage-batch9-reports
+          path: |
+            batch9-smoke-report.json
+            batch9-full-report.json
