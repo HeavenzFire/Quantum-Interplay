@@ -8,6 +8,8 @@ control having the same transformed feature width.
 from __future__ import annotations
 import argparse, json, math, random, statistics, time, sys
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from quantum_bridge.hybrid import ReuploadingQuantumHybrid
 from quantum_bridge.optimizers import fit_spsa
