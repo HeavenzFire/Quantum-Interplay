@@ -1,37 +1,26 @@
 # Vortex-style modular math: definition and experiment gate
 
-## What is implemented
+## Mathematical definition
 
-The optional `quantum_bridge.vortex_math` module formalizes three ordinary mathematical objects:
+`digital_root` implements the base-10 digital root. Repeated doubling modulo 9 from 1 gives the six-cycle `1, 2, 4, 8, 7, 5`; from 3 it gives `3, 6`.
 
-1. **Digital root:** for a nonzero integer, the base-10 digital root is its residue modulo 9, using 9 rather than 0 for nonzero multiples of 9. Zero maps to zero.
-2. **Doubling orbit:** repeated multiplication by 2 modulo 9 starting at 1 gives `1, 2, 4, 8, 7, 5`. Starting at 3 gives `3, 6`; starting at 9 (residue 0) gives `0`.
-3. **Periodic embedding:** for real input x, period T, and harmonic k, append `sin(2πkx/T)` and `cos(2πkx/T)`. The default harmonics are the six residues in the doubling orbit.
+For a real input x, period T, and harmonic k, the feature map appends `sin(2πkx/T)` and `cos(2πkx/T)`. There is an important redundancy to remove: modulo 9, harmonics 8, 7, and 5 are the conjugates of 1, 2, and 4. They reproduce the same cosine terms and sign-flipped sine terms. The default nonredundant frequencies are therefore `(1, 2, 4)`.
 
-The embedding is a Fourier-style periodic encoding built from the modular cycle. It is not a new physical law, a quantum operation, or evidence of energy extraction.
+## Two feature-map modes
 
-## How to use
+- `vortex_transform`: append six values per input scalar (three sine/cosine pairs). With original features retained, the output width is 7× the input width.
+- `vortex_project`: compress the three harmonic pairs into two normalized coordinates per scalar. With original features retained, the output width is 3× the input width. This is more practical for small state-vector circuits.
 
 ```python
-from quantum_bridge.vortex_math import vortex_transform
-
-# Append 12 periodic features per original scalar (six sine/cosine pairs).
-x_encoded = vortex_transform(x, period=9.0, include_original=True)
+from quantum_bridge.vortex_math import vortex_transform, vortex_project
+x_full = vortex_transform(x, period=9.0)
+x_compact = vortex_project(x, period=9.0)
 ```
 
-Output width is 13 times the original input width with the default six harmonics. This can substantially increase circuit size; use a smaller harmonic subset or a classical preprocessing model when appropriate. Choose scaling and period using training data only, then freeze them for validation and test data to avoid leakage.
+Period 9 is a modeling choice, not a universal constant. Scale inputs using training data only, then freeze that transform for validation/test to prevent leakage.
 
-## Required benchmark
+## Required benchmark controls
 
-Compare on identical train/validation/test splits and seeds:
-- original features only;
-- standard Fourier features with the same number of sine/cosine terms;
-- vortex-orbit harmonics;
-- shuffled-harmonic control;
-- a parameter-matched non-vortex baseline.
+Compare on identical splits and seeds: raw features; standard Fourier features with the same number of terms; the nonredundant vortex harmonics; shuffled-harmonic control; and a parameter-matched non-vortex baseline. Report held-out accuracy, cross-entropy, calibration, parameter count, circuit evaluations, shots, runtime, and seed-wise confidence intervals. Include period/harmonic ablations.
 
-Report held-out accuracy, cross-entropy, calibration, parameter count, circuit evaluations, shot count, wall-clock time, and seed-wise confidence intervals. Include ablations for period and harmonic count. A gain over raw features alone is insufficient to attribute value to the vortex construction; it must also beat matched Fourier controls.
-
-## Interpretation
-
-A positive result supports this feature map only for the tested workloads and settings. It does not establish special causal, biological, energetic, or quantum properties. A null result is valid.
+These are modular arithmetic and Fourier feature maps—not a new physical law, quantum operation, or evidence of energy extraction. Any positive result is limited to the tested workloads; null results are valid.
