@@ -1,5 +1,5 @@
 name: Quantum Advantage Batch 9
-# Re-run after corrected hyper-radix endpoint and test formatting
+# Re-run after exact-endpoint quantization correction
 
 on:
   push:
