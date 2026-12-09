@@ -123,13 +123,27 @@ class ReuploadingQuantumHybrid:
                 self._set_params([p-ak*g for p,g in zip(params,grad)])
             else:
                 grad=[0.0]*len(params)
+                scale_count=self.depth*self.num_features
+                theta_count=scale_count
                 for x,y in zip(samples,ys):
-                    f=self._features(x); prob=_sigmoid(self.bias+sum(w*z for w,z in zip(self.weights,f))); d=prob-y
+                    f=self._features(x)
+                    prob=_sigmoid(self.bias+sum(w*z for w,z in zip(self.weights,f)))
+                    d=prob-y
                     for i in range(len(params)):
-                        plus=list(params); minus=list(params); plus[i]+=shift; minus[i]-=shift
+                        plus=list(params); minus=list(params); chain=1.0
+                        if i < scale_count:
+                            q=i % self.num_features
+                            if x[q] == 0.0:
+                                continue
+                            # Shift the encoded gate angle by +/- pi/2, then apply d(angle)/d(scale)=x[q].
+                            parameter_shift=shift/x[q]
+                            chain=x[q]
+                        else:
+                            parameter_shift=shift
+                        plus[i]+=parameter_shift; minus[i]-=parameter_shift
                         self._set_params(plus); fp=self._features(x)
                         self._set_params(minus); fm=self._features(x)
-                        dz=[(a-b)*.5 for a,b in zip(fp,fm)]
+                        dz=[(a-b)*.5*chain for a,b in zip(fp,fm)]
                         grad[i]+=d*sum(w*z for w,z in zip(self.weights,dz))
                         self._set_params(params)
                 self._set_params([p-learning_rate*g/n for p,g in zip(params,grad)])
