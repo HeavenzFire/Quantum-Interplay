@@ -5,7 +5,7 @@ import argparse, hashlib, json, os, re, shutil, subprocess, sys, time, urllib.er
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 
-EXCLUDED_NAMES={".git",".hg",".svn","__pycache__",".pytest_cache",".mypy_cache",".venv","venv","node_modules",".idea",".vscode","cache","caches","tmp","temp","secrets","credentials"}
+EXCLUDED_NAMES={".git",".hg",".svn","__pycache__",".pytest_cache",".mypy_cache",".venv","venv","node_modules",".idea",".vscode","cache","caches","tmp","temp","secrets","credentials","vault"}
 EXCLUDED_SUFFIXES={".pyc",".pyo",".log",".tmp",".swp"}
 EXCLUDED_FILES={".env",".env.local",".env.production","id_rsa","id_ed25519","credentials.json","secrets.json","token.json"}
 SECRET_PATTERNS=[
@@ -31,7 +31,6 @@ def excluded(rel: Path) -> bool:
  return bool(parts & EXCLUDED_NAMES) or name in EXCLUDED_FILES or rel.suffix.lower() in EXCLUDED_SUFFIXES
 
 def reject_secrets(path: Path) -> None:
- if path.stat().st_size>2*1024*1024: return
  try: sample=path.read_text(encoding="utf-8")
  except (UnicodeDecodeError,OSError): return
  for pattern in SECRET_PATTERNS:

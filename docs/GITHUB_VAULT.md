@@ -10,7 +10,7 @@ publish succeeds only after Git push succeeds.
 - Never point this at credential stores, browser profiles, private keys, or secret directories.
 - .env files, common credential filenames, caches, dependency folders, symlinks,
   and temporary files are excluded.
-- Credential-like text stops the entire snapshot.
+- Credential-like text in UTF-8 files stops the entire snapshot; files are capped at 25 MiB.
 - Files larger than 25 MiB are rejected.
 - The manifest records each included path, byte count, and SHA-256.
 - Publishing checks repository visibility through the GitHub API. Public
