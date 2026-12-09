@@ -6,8 +6,9 @@ uses the test set for model selection. Vortex is compared with a Fourier
 control having the same transformed feature width.
 """
 from __future__ import annotations
-import argparse, json, math, random, statistics, time
+import argparse, json, math, random, statistics, time, sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from quantum_bridge.hybrid import ReuploadingQuantumHybrid
 from quantum_bridge.optimizers import fit_spsa
 from quantum_bridge.vortex_math import vortex_project
@@ -56,8 +57,10 @@ def encode(xs, method):
             encoded = []
             for value in row:
                 phase = math.pi * (value % 2.0)
-                for harmonic in (1, 2):
-                    encoded.extend((math.sin(harmonic * phase), math.cos(harmonic * phase)))
+                # Width-matched ordinary Fourier control: pool three consecutive harmonics.
+                sine = sum(math.sin(k * phase) for k in (1, 2, 3)) / math.sqrt(3)
+                cosine = sum(math.cos(k * phase) for k in (1, 2, 3)) / math.sqrt(3)
+                encoded.extend((sine, cosine))
             rows.append(encoded)
         return rows
     raise ValueError("unknown method: " + method)
