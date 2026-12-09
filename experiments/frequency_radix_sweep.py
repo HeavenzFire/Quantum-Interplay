@@ -39,7 +39,7 @@ def radix_encode_unit(value: float, radix: int, bit_budget: int = BIT_BUDGET) ->
     digits = max(1, int(math.floor(bit_budget / math.log2(radix))))
     scale = radix ** digits
     integer = min(scale, int(round(value * scale)))
-    decoded = integer / scale
+    decoded = 1.0 if integer == scale else integer / scale
     return {
         "radix": radix, "digits": digits, "scale": str(scale),
         "effective_bits": math.log2(scale), "integer": str(integer),
