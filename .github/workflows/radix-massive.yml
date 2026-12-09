@@ -1,0 +1,85 @@
+name: Massive radix-base benchmark
+
+on:
+  push:
+    branches:
+      - research/compounding-advantage-benchmark
+    paths:
+      - benchmarks/run_radix_massive.py
+      - benchmarks/summarize_radix_massive.py
+      - .github/workflows/radix-massive.yml
+      - quantum_bridge/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  radix-matrix:
+    name: ${{ matrix.workload }} / ${{ matrix.method }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        workload: [xor, rings, moons]
+        method:
+          - radix_2
+          - radix_3
+          - radix_4
+          - radix_5
+          - radix_8
+          - radix_10
+          - radix_12
+          - radix_16
+          - fourier_k12
+          - vortex_projection
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run 30-seed, 1,000-sample-per-seed benchmark
+        run: |
+          python benchmarks/run_radix_massive.py \
+            --method "${{ matrix.method }}" \
+            --workload "${{ matrix.workload }}" \
+            --seeds 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 128 129 \
+            --epochs 30 --depth 2 --min-shots 64 --max-shots 256
+      - name: Upload raw seed results
+        uses: actions/upload-artifact@v4
+        with:
+          name: radix-${{ matrix.method }}-${{ matrix.workload }}
+          path: artifacts/radix_${{ matrix.method }}_${{ matrix.workload }}.json
+          if-no-files-found: error
+          retention-days: 30
+
+  aggregate:
+    name: Aggregate paired results
+    needs: radix-matrix
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download all matrix artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: radix-*
+          path: all-results
+          merge-multiple: true
+      - name: Aggregate paired seed results
+        run: python benchmarks/summarize_radix_massive.py
+      - name: Upload consolidated report
+        uses: actions/upload-artifact@v4
+        with:
+          name: radix-massive-summary
+          path: radix-massive-summary.json
+          if-no-files-found: error
+          retention-days: 90
