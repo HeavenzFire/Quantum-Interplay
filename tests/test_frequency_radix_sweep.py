@@ -1,3 +1,5 @@
+"""Regression tests for frequency/radix sweep encoding and execution."""
+
 import unittest
 
 from experiments.frequency_radix_sweep import (
