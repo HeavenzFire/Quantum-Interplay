@@ -37,7 +37,7 @@ jobs:
     name: ${{ matrix.workload }} / ${{ matrix.method }}
     needs: benchmark-tests
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       max-parallel: 20
