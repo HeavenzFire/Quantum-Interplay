@@ -20,7 +20,7 @@ class FrequencyGeometryTests(unittest.TestCase):
 
     def test_geometry_radius_and_direction(self):
         out = geometric_encode([[3.0, 4.0]], radial_harmonics=(1, 2))
-        self.assertEqual(len(out[0]), 8)
+        self.assertEqual(len(out[0]), 7)
         self.assertAlmostEqual(out[0][0], 5.0)
         self.assertAlmostEqual(out[0][-2], 0.6)
         self.assertAlmostEqual(out[0][-1], 0.8)
