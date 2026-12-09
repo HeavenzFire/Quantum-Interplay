@@ -31,7 +31,7 @@ jobs:
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
       - name: Test radix benchmark data and encoders
-        run: python -m unittest tests.test_radix_massive -v
+        run: python -m unittest discover -s tests -p 'test_radix_massive.py' -v
 
   radix-matrix:
     name: ${{ matrix.workload }} / ${{ matrix.method }}
