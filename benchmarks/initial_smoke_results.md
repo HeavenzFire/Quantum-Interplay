@@ -8,7 +8,7 @@ Command:
 
 ## Results and limits
 
-This was a pipeline smoke test, not a statistically powered study. It used three seeds, 32 training examples and 48 held-out examples per seed. The confidence intervals below are approximate normal intervals and are especially unreliable at n=3.
+This was a pipeline smoke test, not a statistically powered or fair head-to-head study. It used three seeds, 32 training examples and 48 held-out examples per seed. Critically, the classical baseline trained for 200 epochs while the hybrid models trained for only 8 epochs; these training budgets were not matched. The table is useful for checking that metrics and outputs are produced, but it must not be used to conclude that one model is better or faster under equal tuning budgets. The confidence intervals are approximate normal intervals and are especially unreliable at n=3.
 
 | Configuration | Mean held-out accuracy | Mean train time |
 |---|---:|---:|
@@ -34,7 +34,7 @@ This does not show a favorable compounding interaction. The current experiment i
 ## Interpretation
 
 - This run provides no evidence of quantum advantage. Every hybrid result was produced by a classical emulator.
-- The classical polynomial baseline outperformed the hybrid emulator on mean accuracy in this small run and trained faster.
+- The classical polynomial baseline had higher observed mean accuracy in this smoke run, but the training budgets were mismatched (200 versus 8 epochs), so this is not a valid comparative-performance conclusion.
 - Finite-shot emulation increased runtime without improving mean accuracy in this test.
 - Parameter-shift was materially slower than SPSA in this configuration.
 - The next experiment must use larger held-out datasets, more seeds, hyperparameter tuning budgets matched across methods, and additional strong classical baselines before drawing conclusions about model quality.
