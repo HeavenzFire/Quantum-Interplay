@@ -34,6 +34,7 @@ jobs:
           - radix_12
           - radix_16
           - fourier_k12
+          - fourier_projection
           - vortex_projection
     steps:
       - uses: actions/checkout@v4
