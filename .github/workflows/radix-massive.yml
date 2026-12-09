@@ -24,7 +24,7 @@ jobs:
       max-parallel: 20
       matrix:
         workload: [xor, rings, moons]
-        method: [radix_2, radix_3, radix_4, radix_5, radix_8, radix_10, radix_12, radix_16, fourier_k12, vortex_projection]
+        method: [radix_2, radix_3, radix_4, radix_5, radix_8, radix_10, radix_12, radix_16, fourier_k12, fourier_projection, vortex_projection]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
