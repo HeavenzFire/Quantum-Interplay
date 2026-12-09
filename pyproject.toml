@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "quantum-codespace"
+version = "0.1.0"
+description = "Hybrid browser IDE, CLI and Docker sandbox for Quantum-Interplay"
+requires-python = ">=3.10"
+dependencies = []
+[project.scripts]
+codespace = "codespace.core:main"
+[tool.setuptools]
+packages = ["codespace"]
