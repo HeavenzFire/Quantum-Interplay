@@ -3,7 +3,8 @@
 import unittest
 
 from experiments.frequency_radix_sweep import (
-    FIBONACCI_FREQUENCIES, FREQUENCIES, RADICES, SPECIAL_FREQUENCY,\n    radix_encode_unit, run_sweep,
+    FIBONACCI_FREQUENCIES, FREQUENCIES, RADICES, SPECIAL_FREQUENCY,
+    radix_encode_unit, run_sweep,
 )
 
 
