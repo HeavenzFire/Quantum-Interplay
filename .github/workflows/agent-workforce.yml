@@ -1,0 +1,92 @@
+name: Quantum Interplay Agent Workforce
+
+on:
+  push:
+    branches:
+      - research/compounding-advantage-benchmark
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quantum-interplay-agent-workforce-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test-engineer:
+    name: Test engineer — compile and unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Compile package and tests
+        run: python -m compileall -q quantum_bridge tests benchmarks
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+  benchmark-engineer:
+    name: Benchmark engineer — reproducibility smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run existing benchmark smoke campaign
+        run: python -m benchmarks.compound_effects --seeds 2 --epochs 5 --shots 128
+      - name: Preserve benchmark outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-smoke-results
+          path: benchmark-results/
+          if-no-files-found: warn
+
+  independent-reviewer:
+    name: Independent reviewer — accounting and claims audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check execution labels and no hardware/energy overclaims
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          source = Path("quantum_bridge/optimizers.py").read_text()
+          required = [
+              'energy_measured',
+              'execution_kind',
+              'hardware_execution',
+              'classical_head_extra_circuits',
+              'baseline_parameter_shift_circuits',
+          ]
+          missing = [item for item in required if item not in source]
+          if missing:
+              raise SystemExit(f"Missing optimizer accounting fields: {missing}")
+          if 'energy_measured": True' in source or "energy_measured': True" in source:
+              raise SystemExit("Optimizer must not claim energy was measured.")
+          if 'hardware_execution": True' in source or "hardware_execution': True" in source:
+              raise SystemExit("Classical emulator must not claim hardware execution.")
+          print("Accounting/claim guardrails present.")
+          PY
+      - name: Check benchmark protocol includes held-out evaluation and reproducibility
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("benchmarks/quantum_advantage_protocol.md").read_text().lower()
+          for term in ("held-out", "seed", "classical"):
+              if term not in p:
+                  raise SystemExit(f"Protocol missing required concept: {term}")
+          print("Protocol guardrails present.")
+          PY
