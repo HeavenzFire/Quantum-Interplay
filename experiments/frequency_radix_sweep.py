@@ -24,7 +24,10 @@ from experiments.quantum_advantage_batch9 import (
 )
 
 RADICES = (2, 3, 6, 9, 36, 369, 369963)
-FREQUENCIES = (1, 2, 4, 8, 16, 32, 64)
+# Fibonacci ladder through 377, with 369 added as an explicit nearby control.
+FIBONACCI_FREQUENCIES = (1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377)
+SPECIAL_FREQUENCY = 369
+FREQUENCIES = tuple(sorted(set(FIBONACCI_FREQUENCIES + (SPECIAL_FREQUENCY,))))
 BIT_BUDGET = 64
 
 
@@ -118,6 +121,8 @@ def run_sweep(seeds: list[int], n: int = 3, times: int = 257) -> dict:
         ),
         "configuration": {
             "seeds": seeds, "grid": [n, n, n], "frequencies": list(FREQUENCIES),
+            "fibonacci_frequencies": list(FIBONACCI_FREQUENCIES),
+            "special_frequency_369": SPECIAL_FREQUENCY,
             "radices": list(RADICES), "fixed_precision_bit_budget": BIT_BUDGET,
             "time_points": times, "time_window": [0.0, 8.0],
             "primary_metric": "peak target probability",
