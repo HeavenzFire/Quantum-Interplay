@@ -38,6 +38,9 @@ class FrequencyRadixSweepTests(unittest.TestCase):
         report = run_sweep([369963], n=2, times=9)
         self.assertEqual(report["status"], "PASS")
         self.assertEqual(len(report["runs"]), len(FREQUENCIES) * len(RADICES))
+        self.assertEqual({row["nominal_frequency"] for row in report["runs"]},
+                         set(FREQUENCIES))
+        self.assertEqual(set(report["frequency_summary"]), {str(f) for f in FREQUENCIES})
         self.assertTrue(all(check["pass"] for check in report["checks"]))
 
 
