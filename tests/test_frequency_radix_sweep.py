@@ -9,7 +9,7 @@ class FrequencyRadixSweepTests(unittest.TestCase):
     def test_hyper_radix_is_valid_and_bounded(self):
         encoded = radix_encode_unit(1.0, 369963)
         self.assertEqual(encoded["radix"], 369963)
-        self.assertEqual(encoded["decoded"], 1.0)
+        self.assertEqual(encoded["decoded"], 1.0)\n        self.assertEqual(encoded["absolute_error"], 0.0)
         self.assertGreaterEqual(encoded["digits"], 1)
 
     def test_all_radices_encode_same_value_within_fixed_budget(self):
