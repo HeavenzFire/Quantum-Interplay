@@ -9,7 +9,7 @@ from quantum_bridge.hybrid import ReuploadingQuantumHybrid
 from quantum_bridge.optimizers import fit_spsa
 
 BASES = (2, 3, 4, 5, 8, 10, 12, 16)
-METHODS = tuple([f"radix_{b}" for b in BASES] + ["fourier_k12", "vortex_projection"])
+METHODS = tuple([f"radix_{b}" for b in BASES] + ["fourier_k12", "fourier_projection", "vortex_projection"])
 WORKLOADS = ("xor", "rings", "moons")
 
 def make_large_dataset(name: str, seed: int, n: int = 1000):
@@ -62,22 +62,22 @@ def fourier_encode(xs):
         out.append(z)
     return out
 
-def vortex_encode(xs):
+def pooled_harmonics_encode(xs, harmonics):
     out=[]
     for row in xs:
         z=[]
         for x in row:
             phase=math.pi*(float(x)%2.0)
-            harmonics=(1,2,4)
-            z.extend((sum(math.sin(k*phase) for k in harmonics)/math.sqrt(3),
-                      sum(math.cos(k*phase) for k in harmonics)/math.sqrt(3)))
+            z.extend((sum(math.sin(k*phase) for k in harmonics)/math.sqrt(len(harmonics)),
+                      sum(math.cos(k*phase) for k in harmonics)/math.sqrt(len(harmonics))))
         out.append(z)
     return out
 
 def encode(xs, method):
     if method.startswith("radix_"): return radix_encode(xs,int(method.split("_")[1]))
     if method=="fourier_k12": return fourier_encode(xs)
-    if method=="vortex_projection": return vortex_encode(xs)
+    if method=="fourier_projection": return pooled_harmonics_encode(xs,(1,2,3))
+    if method=="vortex_projection": return pooled_harmonics_encode(xs,(1,2,4))
     raise ValueError("unknown method")
 
 def evaluate(model,xs,ys):
