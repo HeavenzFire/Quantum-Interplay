@@ -28,3 +28,20 @@ From the connected validation worktree:
 `python benchmark_adaptive_spsa.py`
 
 Automated tests: `python -m unittest discover -s tests -v` (10 passed).
+
+## Adaptive versus fixed-maximum-shot accuracy check
+
+A second small check trained the same depth-2, two-feature model for 100 epochs on the four XOR examples, then evaluated both schedules with exact expectations after training.
+
+| Seed | Schedule | Exact held-out accuracy* | Exact training-set loss | Shots fired |
+|---:|---|---:|---:|---:|
+| 11 | Adaptive 64→1,024 | 50% | 0.68601 | 362,248 |
+| 11 | Fixed 1,024 | 50% | 0.68617 | 819,200 |
+| 22 | Adaptive 64→1,024 | 50% | 0.65394 | 362,248 |
+| 22 | Fixed 1,024 | 50% | 0.65306 | 819,200 |
+| 33 | Adaptive 64→1,024 | 75% | 0.68393 | 362,248 |
+| 33 | Fixed 1,024 | 75% | 0.68573 | 819,200 |
+
+*The four examples are the training set, so this is training-set accuracy, not held-out accuracy.
+
+Adaptive scheduling used 55.75% fewer shots than fixed 1,024 shots in this check. The measured accuracy was identical per seed, while loss differences were small and mixed in direction. This is preliminary evidence that the schedule can reduce simulated sampling work on this tiny workload without changing the observed training accuracy in these three runs. It is not a statistically powered accuracy-preservation claim, and it does not measure electrical energy.
