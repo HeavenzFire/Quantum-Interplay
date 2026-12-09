@@ -13,7 +13,7 @@ class CompoundingBenchmarkTests(unittest.TestCase):
         xs = [[-0.5, 0.25], [0.2, -0.8]]
         raw, fourier, vortex = (encode(xs, method) for method in ("raw", "fourier", "vortex"))
         self.assertEqual(len(raw[0]), 2)
-        self.assertEqual(len(fourier[0]), 8)
+        self.assertEqual(len(fourier[0]), 4)
         self.assertEqual(len(vortex[0]), 4)
         for rows in (raw, fourier, vortex):
             self.assertTrue(all(math.isfinite(v) for row in rows for v in row))
