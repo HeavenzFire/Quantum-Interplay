@@ -3,11 +3,18 @@
 import unittest
 
 from experiments.frequency_radix_sweep import (
-    FREQUENCIES, RADICES, radix_encode_unit, run_sweep,
+    FIBONACCI_FREQUENCIES, FREQUENCIES, RADICES, SPECIAL_FREQUENCY,\n    radix_encode_unit, run_sweep,
 )
 
 
 class FrequencyRadixSweepTests(unittest.TestCase):
+    def test_369_and_fibonacci_frequency_ladder_are_included(self):
+        self.assertEqual(SPECIAL_FREQUENCY, 369)
+        self.assertIn(369, FREQUENCIES)
+        self.assertTrue(set(FIBONACCI_FREQUENCIES).issubset(FREQUENCIES))
+        self.assertEqual(FIBONACCI_FREQUENCIES[-1], 377)
+        self.assertEqual(tuple(sorted(FREQUENCIES)), FREQUENCIES)
+
     def test_hyper_radix_is_valid_and_bounded(self):
         encoded = radix_encode_unit(1.0, 369963)
         self.assertEqual(encoded["radix"], 369963)
