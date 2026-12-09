@@ -15,7 +15,7 @@ class QuantumAdvantageBatch9Tests(unittest.TestCase):
 
     def test_hamiltonian_is_symmetric(self):
         left, right, field = lattice_edges(3)
-        h = build_hamiltonian(left, right, np.ones_like(field), 3)
+        h = build_hamiltonian(left, right, np.ones_like(field), 3**3)
         self.assertEqual((h - h.T).nnz, 0)
 
     def test_paired_seed_is_reproducible(self):
