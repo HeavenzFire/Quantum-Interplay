@@ -130,7 +130,32 @@ def summarize(rows):
             item[metric+"_ci95_halfwidth"] = half
         item["n_seeds"] = len(values)
         summary.append(item)
-    return summary
+    # Paired 2x2 factorial interaction for depth x optimizer, exact mode only.
+    cells = {}
+    for row in rows:
+        if row["model"] == "reuploading_hybrid_emulator" and row["shots"] == "exact":
+            cells.setdefault((row["depth"], row["optimizer"]), {})[row["seed"]] = row
+    interactions = []
+    required = [(1,"spsa"),(1,"parameter-shift"),(2,"spsa"),(2,"parameter-shift")]
+    if all(key in cells for key in required):
+        common = set.intersection(*(set(cells[key]) for key in required))
+        for metric in ("accuracy","test_log_loss","train_seconds"):
+            paired = []
+            for seed in sorted(common):
+                y11 = cells[(2,"parameter-shift")][seed][metric]
+                y10 = cells[(2,"spsa")][seed][metric]
+                y01 = cells[(1,"parameter-shift")][seed][metric]
+                y00 = cells[(1,"spsa")][seed][metric]
+                paired.append(y11-y10-y01+y00)
+            interactions.append({
+                "factors":"depth_2_vs_1 x parameter_shift_vs_spsa",
+                "metric":metric,
+                "paired_difference_in_differences_mean":statistics.mean(paired) if paired else None,
+                "paired_values":paired,
+                "n_paired_seeds":len(paired),
+                "interpretation":"interaction estimate; positive is favorable only for higher-is-better metrics"
+            })
+    return summary, interactions
 
 
 def main():
@@ -149,7 +174,7 @@ def main():
         p.error("counts, epochs, and shots must be positive")
 
     rows = run(args)
-    summary = summarize(rows)
+    summary, interactions = summarize(rows)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     fields = sorted({k for row in rows for k in row})
@@ -160,9 +185,10 @@ def main():
                     "note":"Quantum entries are classical emulation, not QPU execution.",
                     "seeds":args.seeds,"train_size":args.train_size,"test_size":args.test_size,
                     "epochs":args.epochs,"shots":args.shots},
-        "summary":summary
+        "summary":summary,
+        "factorial_interactions":interactions
     }, indent=2), encoding="utf-8")
-    print(json.dumps({"raw_runs":len(rows),"summary_groups":len(summary),
+    print(json.dumps({"raw_runs":len(rows),"summary_groups":len(summary),"factorial_interactions":interactions,
                       "output":str(out.resolve()),
                       "best_accuracy":sorted(summary,key=lambda x:x["accuracy_mean"],reverse=True)[:5]},indent=2))
 
