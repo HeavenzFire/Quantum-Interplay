@@ -3,11 +3,12 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 [project]
 name = "quantum-codespace"
-version = "0.1.0"
-description = "Hybrid browser IDE, CLI and Docker sandbox for Quantum-Interplay"
+version = "0.2.0"
+description = "Quantum CodeSpace IDE and QCE isolated sandbox runtime"
 requires-python = ">=3.10"
 dependencies = []
 [project.scripts]
 codespace = "codespace.core:main"
+qce = "qce.cli:main"
 [tool.setuptools]
-packages = ["codespace"]
+packages = ["codespace", "qce"]
